@@ -1,3 +1,11 @@
+## [1.39.1](https://github.com/123jjck/morphe-patches-yavot/compare/v1.39.0...v1.39.1) (2026-08-08)
+
+### 🐛 Bug Fixes
+
+* Merge upstream `v1.39.1` and voice over translation button state fix to `main` ([741f33d](https://github.com/123jjck/morphe-patches-yavot/commit/741f33d23eb2c453573350ce6f98b2756a36cc4f))
+* **YouTube - Add to queue:** Flyout menu not available in fullscreen ([b270824](https://github.com/123jjck/morphe-patches-yavot/commit/b270824072a4fc0f8df758ab48ca8090c3965323))
+* **YouTube - Voice Over Translation:** Reset the button state when another video opens ([62edf70](https://github.com/123jjck/morphe-patches-yavot/commit/62edf700d426e6ae3011df6edf1e4218029ca676))
+
 ## [1.39.0](https://github.com/123jjck/morphe-patches-yavot/compare/v1.38.0...v1.39.0) (2026-08-08)
 
 ### 🐛 Bug Fixes
