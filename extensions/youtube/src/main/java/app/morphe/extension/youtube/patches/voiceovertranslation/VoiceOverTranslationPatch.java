@@ -60,6 +60,8 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -118,15 +120,20 @@ public class VoiceOverTranslationPatch {
     };
 
     private static Runnable proxyPrepareTimeoutRunnable = () -> {};
-    private static Runnable onTranslationStateChangeCallback;
 
-    public static void setOnTranslationStateChangeCallback(Runnable r) {
-        onTranslationStateChangeCallback = r;
+    /**
+     * Both the player button and the bottom sheet follow the translation state, so this
+     * holds every listener. Pass a stable instance, otherwise re-registering adds a duplicate.
+     */
+    private static final Set<Runnable> translationStateChangeCallbacks = new CopyOnWriteArraySet<>();
+
+    public static void addOnTranslationStateChangeCallback(Runnable r) {
+        if (r != null) translationStateChangeCallbacks.add(r);
     }
 
     private static void notifyTranslationStateChanged() {
-        if (onTranslationStateChangeCallback != null) {
-            Utils.runOnMainThread(onTranslationStateChangeCallback);
+        for (Runnable r : translationStateChangeCallbacks) {
+            Utils.runOnMainThread(r);
         }
     }
 
@@ -184,18 +191,16 @@ public class VoiceOverTranslationPatch {
         if (!Settings.VOT_ENABLED.get()) return;
         String newId = videoId != null ? videoId : "";
         if (!newId.equals(pendingVideoId)) {
+            // A translation belongs to the video it was started on. Drop everything so the
+            // next video opens with the translation off, matching what is actually playing.
             translationStarting = false;
-        }
-        if (!newId.equals(currentTranslatedVideoId.get())) {
+            waitingTimeSeconds = -1;
             stopAudioPlayback();
         }
         pendingVideoId = newId;
         pendingVideoTitle = videoTitle != null ? videoTitle : "";
         pendingVideoLength = videoLength;
         pendingIsLive = isLive;
-        if (!newId.equals(currentTranslatedVideoId.get())) {
-            translationGeneration++;
-        }
     }
 
     public static void toggleTranslation() {
@@ -240,11 +245,18 @@ public class VoiceOverTranslationPatch {
         ));
     }
 
+    /**
+     * Whether a translation is running for the video on screen. Being paused with the video
+     * still counts, so pausing neither greys out the button nor makes pressing it start a
+     * second translation.
+     */
     public static boolean isTranslationActive() {
-        MediaPlayer mp = mediaPlayer.get();
-        if (mp == null) return translationStarting;
-        if (isPaused) return false;
-        return currentTranslatedVideoId.get() != null && !currentTranslatedVideoId.get().isEmpty();
+        if (mediaPlayer.get() == null) {
+            // Nothing prepared yet, so the only active state is a translation being started.
+            return translationStarting;
+        }
+        String translatedId = currentTranslatedVideoId.get();
+        return translatedId != null && !translatedId.isEmpty();
     }
 
     /**

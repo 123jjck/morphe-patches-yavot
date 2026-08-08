@@ -51,6 +51,10 @@ public class VoiceOverTranslationBottomSheet {
     private static WeakReference<Button> standardVoiceButton;
     private static WeakReference<Button> liveVoiceButton;
 
+    /** Stable instance so reopening the sheet does not register a duplicate. */
+    private static final Runnable ON_TRANSLATION_STATE_CHANGE =
+            VoiceOverTranslationBottomSheet::refreshStatusIfVisible;
+
     @SuppressLint("SetTextI18n")
     public static void show(Context context) {
         try {
@@ -84,7 +88,7 @@ public class VoiceOverTranslationBottomSheet {
             TextView statusText = new TextView(context);
             updateStatusText(statusText);
             currentStatusText = new WeakReference<>(statusText);
-            VoiceOverTranslationPatch.setOnTranslationStateChangeCallback(VoiceOverTranslationBottomSheet::refreshStatusIfVisible);
+            VoiceOverTranslationPatch.addOnTranslationStateChangeCallback(ON_TRANSLATION_STATE_CHANGE);
             statusText.setTextColor(fgColor);
             statusText.setTextSize(14);
             statusText.setGravity(Gravity.CENTER);

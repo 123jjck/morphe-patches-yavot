@@ -67,11 +67,14 @@ public class VoiceOverTranslationButton {
 
     private static WeakReference<ImageView> overlayRef = new WeakReference<>(null);
 
+    /** Stable instance so re-initializing the controls does not register a duplicate. */
+    private static final Runnable ON_TRANSLATION_STATE_CHANGE =
+            VoiceOverTranslationButton::refreshActivatedState;
+
     public static void initializeButton(View controlsView) {
         try {
             if (RESTORE_OLD_PLAYER_BUTTONS || !Settings.VOT_ENABLED.get()) return;
-            VoiceOverTranslationPatch.setOnTranslationStateChangeCallback(
-                    VoiceOverTranslationButton::refreshActivatedState);
+            VoiceOverTranslationPatch.addOnTranslationStateChangeCallback(ON_TRANSLATION_STATE_CHANGE);
             ImageView button = PlayerOverlayButton.addButton(controlsView, "morphe_yt_vot",
                     view -> {
                         VoiceOverTranslationPatch.toggleTranslation();
@@ -91,8 +94,7 @@ public class VoiceOverTranslationButton {
     public static void initializeLegacyButton(View controlsView) {
         try {
             if (!RESTORE_OLD_PLAYER_BUTTONS) return;
-            VoiceOverTranslationPatch.setOnTranslationStateChangeCallback(
-                    VoiceOverTranslationButton::refreshActivatedState);
+            VoiceOverTranslationPatch.addOnTranslationStateChangeCallback(ON_TRANSLATION_STATE_CHANGE);
             legacy = new LegacyPlayerControlButton(
                     controlsView,
                     "morphe_vot_button",
