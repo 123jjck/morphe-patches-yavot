@@ -786,7 +786,7 @@ public class VoiceOverTranslationPatch {
                 float vol = Settings.VOT_TRANSLATION_VOLUME.get() / 100.0f;
                 player.setVolume(vol, vol);
                 long videoTime = VideoInformation.getVideoTime();
-                if (videoTime > 0) player.seekTo((int) videoTime);
+                if (videoTime > 0) seekAudioTo(player, videoTime);
                 if (VideoState.getCurrent() == VideoState.PLAYING) {
                     applyPlaybackSpeedToPlayer(player);
                     player.start();
@@ -848,7 +848,7 @@ public class VoiceOverTranslationPatch {
                 float vol = Settings.VOT_TRANSLATION_VOLUME.get() / 100.0f;
                 player.setVolume(vol, vol);
                 long videoTime = VideoInformation.getVideoTime();
-                if (videoTime > 0) player.seekTo((int) videoTime);
+                if (videoTime > 0) seekAudioTo(player, videoTime);
 
                 if (VideoState.getCurrent() == VideoState.PLAYING) {
                     applyPlaybackSpeedToPlayer(player);
