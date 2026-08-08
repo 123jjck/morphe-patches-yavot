@@ -1,3 +1,60 @@
+## [1.39.0](https://github.com/123jjck/morphe-patches-yavot/compare/v1.38.0...v1.39.0) (2026-08-08)
+
+### 🐛 Bug Fixes
+
+* **Reddit:** Morphe settings menu is not localized for experimental app targets ([fefa59b](https://github.com/123jjck/morphe-patches-yavot/commit/fefa59b9534c2858b6b90c0a1ba7a69d70848b9a))
+* **Reddit:** Show Morphe in-app settings with Reddit 2026.25.0+ ([#2260](https://github.com/123jjck/morphe-patches-yavot/issues/2260)) ([ec780c5](https://github.com/123jjck/morphe-patches-yavot/commit/ec780c5975f9ef3c4e578fff90ad09ba293e9b8e))
+* Rename `Change package name` to `Clone app` ([#2347](https://github.com/123jjck/morphe-patches-yavot/issues/2347)) ([efd4d01](https://github.com/123jjck/morphe-patches-yavot/commit/efd4d01fe822b6b7f8d58147f6363e09bc89d335))
+* **Spoof video streams:** Restore missing YT method ([#2362](https://github.com/123jjck/morphe-patches-yavot/issues/2362)) ([23c1d7c](https://github.com/123jjck/morphe-patches-yavot/commit/23c1d7c2bc3672dec481aca835aa5c6d4127fc88))
+* **YouTube - Add to queue:** Improved "Add feed flyout queue menu item" UI ([69701d7](https://github.com/123jjck/morphe-patches-yavot/commit/69701d7e3c7652ad483448f95380d2e101192400))
+* **YouTube - Disable fullscreen gestures:** Disable feature flag to restore zoom functionality ([#2292](https://github.com/123jjck/morphe-patches-yavot/issues/2292)) ([4413218](https://github.com/123jjck/morphe-patches-yavot/commit/44132182e2b148486ea72dd5d849e8dadb1520dd))
+* **YouTube - Disable sign in to TV popup:** Add support for newer versions ([#2226](https://github.com/123jjck/morphe-patches-yavot/issues/2226)) ([96716ef](https://github.com/123jjck/morphe-patches-yavot/commit/96716efdf6f7ddcf05a6cf642df88804e99af487))
+* **YouTube - DRC audio:** Patch doesn't work on last experimental versions. ([65c5816](https://github.com/123jjck/morphe-patches-yavot/commit/65c581662a72ccba9f28923a9ada8564f238c310))
+* **YouTube - Hide layout components:** Hide trending hashtags ([7f375cc](https://github.com/123jjck/morphe-patches-yavot/commit/7f375ccf058f5782d0533743f5a06c6d649dbf0e))
+* **YouTube - Seekbar thumbnail:** Hide thumbnail during precise seeking ([9f5848a](https://github.com/123jjck/morphe-patches-yavot/commit/9f5848a0120e6b472d59442d1a1e94a762b60d50))
+* **YouTube - Seekbar thumbnail:** Show slide-to-seek thumbnail when option is enabled ([174c4e6](https://github.com/123jjck/morphe-patches-yavot/commit/174c4e62f2c03fa5a673bff095d82b1475f8b82c))
+* **YouTube - Seekbar:** Fix patching older app targets ([0b3c42c](https://github.com/123jjck/morphe-patches-yavot/commit/0b3c42ce100046b0d5b99b9e110dcbeb6ad26aba))
+* **YouTube - Seekbar:** Show Shorts seekbar thumbnails ([bd648dc](https://github.com/123jjck/morphe-patches-yavot/commit/bd648dc703685987d493c54c95524795a9faaa25))
+* **YouTube - Voice Over Translation:** Do not treat fast playback as a user seek ([b912a84](https://github.com/123jjck/morphe-patches-yavot/commit/b912a84ddc38acfc719619299c1e5f560a5974e8))
+* **YouTube - Voice Over Translation:** Keep translation audio aligned with the video ([ca5ae8d](https://github.com/123jjck/morphe-patches-yavot/commit/ca5ae8da3685ac3d8e9acdd73f0b456cba9b3f12))
+* **YouTube - Voice Over Translation:** Start the translation at the exact video position ([4c38262](https://github.com/123jjck/morphe-patches-yavot/commit/4c382625660c03227e28cce25b7732aa78c24ab7))
+* **YouTube - Voice Over Translation:** Sync translation audio speed with video playback speed ([55a0c4c](https://github.com/123jjck/morphe-patches-yavot/commit/55a0c4cabead88ea98ecb19e7d3271a36b8a3ce2))
+* **YouTube Music - Disable DRC audio:** Fix patching experimental app versions ([04aed07](https://github.com/123jjck/morphe-patches-yavot/commit/04aed073ee4829fbac26c597a62ebbc1a524f588))
+* **YouTube Music - Hide layout components:** Remove "Hide 'Suggested for you' shelf" setting as it hides playlist content ([c279c40](https://github.com/123jjck/morphe-patches-yavot/commit/c279c4054ffbb004594bc1066bb234aa0f8624b5))
+* **YouTube Music - Spoof app version:** Add spoof targets `8.23.51` and `9.13.51`, remove 6.x and 7.x targets that YT is shutting down support for ([74e4b1d](https://github.com/123jjck/morphe-patches-yavot/commit/74e4b1daae905301fc9ea9590de42637854a324e))
+* **YouTube Music - Third-party lyrics:** Do not cover the comments and live chat panels ([5e3eb4c](https://github.com/123jjck/morphe-patches-yavot/commit/5e3eb4cf492abd7524f787ffce11f02f1803869b))
+* **YouTube Music:** Remove `7.29.52` app target that YouTube no longer supports ([8b453db](https://github.com/123jjck/morphe-patches-yavot/commit/8b453dbfe30d695458d913808c8a4bc2a6813ed4))
+* **YouTube:** Prevent chapter titles from being truncated ([#2352](https://github.com/123jjck/morphe-patches-yavot/issues/2352)) ([1609eb1](https://github.com/123jjck/morphe-patches-yavot/commit/1609eb113d5ed1081205ce58bf7ae566531dcdfe))
+* **YouTube:** Remove "Restore old YouTube settings screen" from 21.30+ targets ([51c0af2](https://github.com/123jjck/morphe-patches-yavot/commit/51c0af26c9d3e2c7c351a3ce521a0e4a404d60e8))
+
+### ✨ New Features
+
+* Merge branch `feat/voice-over-translation` to `main` ([48fa47a](https://github.com/123jjck/morphe-patches-yavot/commit/48fa47a75da5d8982edfaf973ecdf0a01c1faf86))
+* Merge upstream `v1.35.0` and VOT speed sync fix to `main` ([6054b12](https://github.com/123jjck/morphe-patches-yavot/commit/6054b1255f3ae578254a1a320d236d8c39720c5d))
+* Merge upstream `v1.39.0` and voice over translation sync fixes to `main` ([e39ddb6](https://github.com/123jjck/morphe-patches-yavot/commit/e39ddb6694acc5f89c36b39198215a3c8c20144b))
+* **Spoof video streams:** Add 'TVHTML5 DASH' as a temporary workaround for 'TVHTML5 SABR' (playback issues in livestreams) ([173a925](https://github.com/123jjck/morphe-patches-yavot/commit/173a9253cf3e93d5234682ddb6031092b91b2853))
+* **Spoof video streams:** Default client maintenance ([#2309](https://github.com/123jjck/morphe-patches-yavot/issues/2309)) ([e86d61f](https://github.com/123jjck/morphe-patches-yavot/commit/e86d61f5d874d57f72fac9b8c0c534a89f264ca4))
+* **YouTube - Add to queue:** Add "Add feed flyout queue menu item" setting ([#2333](https://github.com/123jjck/morphe-patches-yavot/issues/2333)) ([1c54df8](https://github.com/123jjck/morphe-patches-yavot/commit/1c54df894a7836c5c3764cef5eb5f14e8af5fcd5))
+* **YouTube - Disable sign in to TV popup:** Add "Disable 'Connect your devices' popup" setting ([#2325](https://github.com/123jjck/morphe-patches-yavot/issues/2325)) ([8b8837e](https://github.com/123jjck/morphe-patches-yavot/commit/8b8837eb3f0450d5c89eb59912fa1a84dd555dbf))
+* **YouTube - Hide layout components:** Add "Hide 'Invite others to message' card" setting ([#2304](https://github.com/123jjck/morphe-patches-yavot/issues/2304)) ([b582e75](https://github.com/123jjck/morphe-patches-yavot/commit/b582e757c5d93a4d7e68f10688a399963d0360bd))
+* **YouTube - Hide layout components:** Add "Hide Chapters and 'In this video' button" setting ([#2354](https://github.com/123jjck/morphe-patches-yavot/issues/2354)) ([ec15b89](https://github.com/123jjck/morphe-patches-yavot/commit/ec15b89a9a7e33caf43f7e95a17bc771dc37ba8b))
+* **YouTube - Hide layout components:** Add "Hide Learning menu" and "Hide 'How YouTube works' menu" settings ([997f433](https://github.com/123jjck/morphe-patches-yavot/commit/997f4337cff8e1ba7c6bd4e36f61589e3db0e97e))
+* **YouTube - Hide layout components:** Add "Hide player gesture hints" setting ([#2328](https://github.com/123jjck/morphe-patches-yavot/issues/2328)) ([588b8c0](https://github.com/123jjck/morphe-patches-yavot/commit/588b8c0f41bac446d1479d60bf632d88762cb057))
+* **YouTube - Hide Shorts components:** Add "Hide Save button" setting ([#2363](https://github.com/123jjck/morphe-patches-yavot/issues/2363)) ([12846cb](https://github.com/123jjck/morphe-patches-yavot/commit/12846cb75497d52562bed0d4feb163f1c35bbcc0))
+* **YouTube - Voice Over Translation:** Add OAuth token management functionality and user interface strings for Yandex authorization. ([e7a82c3](https://github.com/123jjck/morphe-patches-yavot/commit/e7a82c3e7cd52c06f0f789633290ff4340deb819))
+* **YouTube - Voice Over Translation:** Implement voice over translation settings and functionality, including language selection and volume controls. ([53432ac](https://github.com/123jjck/morphe-patches-yavot/commit/53432ac74dd5ed736918ffd08293bd745cb5969f))
+* **YouTube Music:** Add `Remove viewer discretion dialog` patch ([#2297](https://github.com/123jjck/morphe-patches-yavot/issues/2297)) ([f0d3ba1](https://github.com/123jjck/morphe-patches-yavot/commit/f0d3ba149d81f72680b571ce596eabdd8990c572))
+* **YouTube Music:** Add `Third-party lyrics` patch ([#2269](https://github.com/123jjck/morphe-patches-yavot/issues/2269)) ([fbf2e63](https://github.com/123jjck/morphe-patches-yavot/commit/fbf2e63d66be9baa4d825d986ab405a679b96df0))
+* **YouTube:** Add `Playback in feeds` patch ([#2261](https://github.com/123jjck/morphe-patches-yavot/issues/2261)) ([fced431](https://github.com/123jjck/morphe-patches-yavot/commit/fced4313f612031bfea7d15fe341e80a7c3e4567))
+
+### 🚀 Updated App Support
+
+* **Reddit:** Add experimental support for `2026.30.0` ([f8dbf83](https://github.com/123jjck/morphe-patches-yavot/commit/f8dbf83a99508b3e08beb0e6061af7f1fb6880ca))
+* **Reddit:** Add experimental support for `2026.31.0` ([2f3df14](https://github.com/123jjck/morphe-patches-yavot/commit/2f3df146415cc407220499fcc7bea60378940b5d))
+* **Reddit:** Add experimental support for `2026.31.1` ([7bf92f4](https://github.com/123jjck/morphe-patches-yavot/commit/7bf92f4f4ead5f28d95ff06452e1d1af376628d9))
+* **YouTube:** Add experimental support for `21.31.523` ([#2207](https://github.com/123jjck/morphe-patches-yavot/issues/2207)) ([061663b](https://github.com/123jjck/morphe-patches-yavot/commit/061663b85b76f0aabe9337de8d84970d4ca406b5))
+* **YouTube:** Add experimental support for `21.32.2` ([adc044b](https://github.com/123jjck/morphe-patches-yavot/commit/adc044bcb75ac3270cf04f778e230c2c80b24841))
+
 ## [1.39.0](https://github.com/MorpheApp/morphe-patches/compare/v1.38.0...v1.39.0) (2026-08-08)
 
 ### 🐛 Bug Fixes

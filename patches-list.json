@@ -9029,6 +9029,16 @@
       "options": []
     },
     {
+      "name": "Voice Over Translation - Original Volume",
+      "description": "Hooks AudioTrack.setVolume to duck original audio when VOT translation is playing.",
+      "default": false,
+      "dependencies": [
+        "BytecodePatch"
+      ],
+      "compatiblePackages": null,
+      "options": []
+    },
+    {
       "name": "Wide search bar",
       "description": "Adds a wide search bar to the top of the home and subscription feed.",
       "default": true,
@@ -9103,16 +9113,6 @@
           ]
         }
       ],
-      "options": []
-    },
-    {
-      "name": "Voice Over Translation - Original Volume",
-      "description": "Hooks AudioTrack.setVolume to duck original audio when VOT translation is playing.",
-      "default": true,
-      "dependencies": [
-        "BytecodePatch"
-      ],
-      "compatiblePackages": null,
       "options": []
     }
   ]
