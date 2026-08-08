@@ -46,8 +46,11 @@ package app.morphe.extension.youtube.videoplayer;
 import static app.morphe.extension.youtube.patches.LegacyPlayerControlsPatch.RESTORE_OLD_PLAYER_BUTTONS;
 
 import android.view.View;
+import android.widget.ImageView;
 
 import androidx.annotation.Nullable;
+
+import java.lang.ref.WeakReference;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceType;
@@ -62,12 +65,14 @@ public class VoiceOverTranslationButton {
     @Nullable
     private static LegacyPlayerControlButton legacy;
 
+    private static WeakReference<ImageView> overlayRef = new WeakReference<>(null);
+
     public static void initializeButton(View controlsView) {
         try {
             if (RESTORE_OLD_PLAYER_BUTTONS || !Settings.VOT_ENABLED.get()) return;
             VoiceOverTranslationPatch.setOnTranslationStateChangeCallback(
                     VoiceOverTranslationButton::refreshActivatedState);
-            PlayerOverlayButton.addButton(controlsView, "morphe_yt_vot",
+            ImageView button = PlayerOverlayButton.addButton(controlsView, "morphe_yt_vot",
                     view -> {
                         VoiceOverTranslationPatch.toggleTranslation();
                         refreshActivatedState();
@@ -76,6 +81,8 @@ public class VoiceOverTranslationButton {
                         VoiceOverTranslationBottomSheet.show(view.getContext());
                         return true;
                     });
+            overlayRef = new WeakReference<>(button);
+            refreshActivatedState();
         } catch (Exception ex) {
             Logger.printException(() -> "VoiceOverTranslationButton initializeButton failure", ex);
         }
@@ -86,8 +93,12 @@ public class VoiceOverTranslationButton {
             if (!RESTORE_OLD_PLAYER_BUTTONS) return;
             VoiceOverTranslationPatch.setOnTranslationStateChangeCallback(
                     VoiceOverTranslationButton::refreshActivatedState);
-            legacy = new LegacyPlayerControlButton(controlsView, "morphe_vot_button", "VOT",
-                    "morphe_yt_vot", Settings.VOT_ENABLED::get,
+            legacy = new LegacyPlayerControlButton(
+                    controlsView,
+                    "morphe_vot_button",
+                    null,
+                    "morphe_yt_vot",
+                    Settings.VOT_ENABLED,
                     view -> {
                         VoiceOverTranslationPatch.toggleTranslation();
                         refreshActivatedState();
@@ -96,6 +107,7 @@ public class VoiceOverTranslationButton {
                         VoiceOverTranslationBottomSheet.show(view.getContext());
                         return true;
                     });
+            refreshActivatedState();
         } catch (Exception ex) {
             Logger.printException(() -> "VoiceOverTranslationButton initializeLegacyButton failure", ex);
         }
@@ -104,21 +116,19 @@ public class VoiceOverTranslationButton {
     private static void refreshActivatedState() {
         Utils.verifyOnMainThread();
         try {
+            final boolean active = VoiceOverTranslationPatch.isTranslationActive();
+            final int drawableId = ResourceUtils.getIdentifierOrThrow(ResourceType.DRAWABLE,
+                    active ? "morphe_yt_vot_activated" : "morphe_yt_vot");
+
             if (legacy != null) {
-                boolean active = VoiceOverTranslationPatch.isTranslationActive();
-                int drawableId = ResourceUtils.getIdentifierOrThrow(ResourceType.DRAWABLE,
-                        active ? "morphe_yt_vot_activated" : "morphe_yt_vot");
                 legacy.setIcon(drawableId);
             }
-            // Note: PlayerOverlayButton does not currently support runtime icon updates.
-            // The overlay button shows the default VOT icon and the bottom sheet shows
-            // the current translation status.
+            ImageView overlay = overlayRef.get();
+            if (overlay != null) {
+                overlay.setImageResource(drawableId);
+            }
         } catch (Exception ex) {
             Logger.printException(() -> "refreshActivatedState failure", ex);
         }
     }
-
-    public static void setVisibilityNegatedImmediate() { if (legacy != null) legacy.setVisibilityNegatedImmediate(); }
-    public static void setVisibilityImmediate(boolean visible) { if (legacy != null) legacy.setVisibilityImmediate(visible); }
-    public static void setVisibility(boolean visible, boolean animated) { if (legacy != null) legacy.setVisibility(visible, animated); }
 }

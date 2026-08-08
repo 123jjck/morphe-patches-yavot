@@ -50,6 +50,7 @@ import android.media.MediaPlayer;
 import android.media.PlaybackParams;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -67,7 +68,6 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.youtube.settings.Settings;
 import app.morphe.extension.youtube.patches.VideoInformation;
-import app.morphe.extension.youtube.patches.playback.speed.CustomPlaybackSpeedPatch;
 import app.morphe.extension.youtube.shared.VideoState;
 
 import static app.morphe.extension.shared.StringRef.str;
@@ -90,8 +90,26 @@ public class VoiceOverTranslationPatch {
     private static final AtomicReference<String> currentTranslatedVideoId = new AtomicReference<>("");
     private static volatile boolean isPaused = false;
     private static volatile long lastVideoTimeMs = -1;
-    private static final long SEEK_DRIFT_THRESHOLD_MS = 20000;
     private static final long USER_SEEK_JUMP_MS = 3000;
+
+    /**
+     * Drift above this is corrected with a seek, which is briefly audible but far less
+     * distracting than speech that no longer matches the picture.
+     */
+    private static final long HARD_RESYNC_DRIFT_MS = 600;
+    /**
+     * Drift above this is corrected by trimming the audio playback rate, which is inaudible.
+     * Below it the audio is left alone, so tiny measurement jitter does not cause hunting.
+     */
+    private static final long SOFT_RESYNC_DRIFT_MS = 120;
+    /**
+     * Time the rate trim aims to take to cancel out the measured drift.
+     */
+    private static final long RATE_TRIM_WINDOW_MS = 4000;
+    /**
+     * Largest fraction the audio rate may deviate from the video speed while correcting.
+     */
+    private static final float MAX_RATE_TRIM = 0.06f;
 
     private static final Runnable pauseCheckRunnable = () -> {
         if (!isPaused) {
@@ -327,22 +345,51 @@ public class VoiceOverTranslationPatch {
         MediaPlayer mp = mediaPlayer.get();
         if (mp == null || !mp.isPlaying()) return;
         final long time = videoTimeMillis;
+        final long capturedUptime = SystemClock.uptimeMillis();
         Utils.runOnMainThread(() -> {
             MediaPlayer p = mediaPlayer.get();
             if (p == null || !p.isPlaying()) return;
-            applyPlaybackSpeedToPlayer(p);
             try {
-                int audioPos = p.getCurrentPosition();
-                long drift = Math.abs(audioPos - time);
-                long prev = lastVideoTimeMs;
+                final float speed = currentPlaybackSpeed();
+                // The video kept playing while this ran up the main thread queue,
+                // so compare against where the video is now, not where it was when sampled.
+                final long videoNow = time
+                        + (long) ((SystemClock.uptimeMillis() - capturedUptime) * speed);
+                // Positive means the translation is running ahead of the picture.
+                final long drift = p.getCurrentPosition() - videoNow;
+
+                final long prev = lastVideoTimeMs;
                 lastVideoTimeMs = time;
-                boolean userSeeked = prev >= 0 && (time < prev - 500 || time > prev + USER_SEEK_JUMP_MS);
-                if (userSeeked || drift > SEEK_DRIFT_THRESHOLD_MS) {
-                    p.seekTo((int) time);
-                    applyPlaybackSpeedToPlayer(p);
+                // Scale by playback speed, otherwise at high speeds a normal tick spans
+                // more video time than the threshold and reads as a seek every tick.
+                final long jumpThreshold = (long) (USER_SEEK_JUMP_MS * Math.max(1f, speed));
+                final boolean userSeeked = prev >= 0
+                        && (time < prev - 500 || time > prev + jumpThreshold);
+
+                if (userSeeked || Math.abs(drift) > HARD_RESYNC_DRIFT_MS) {
+                    seekAudioTo(p, videoNow);
+                    applyPlaybackSpeedToPlayer(p, speed, 0f);
+                } else if (Math.abs(drift) > SOFT_RESYNC_DRIFT_MS) {
+                    // Glide back into alignment: slow the audio while it leads,
+                    // hurry it while it lags. Seeking here would be audible.
+                    final float trim = -Utils.clamp(
+                            drift / (float) RATE_TRIM_WINDOW_MS, -MAX_RATE_TRIM, MAX_RATE_TRIM);
+                    applyPlaybackSpeedToPlayer(p, speed, trim);
+                } else {
+                    applyPlaybackSpeedToPlayer(p, speed, 0f);
                 }
             } catch (IllegalStateException ignored) { }
         });
+    }
+
+    /**
+     * Seeks the translation to an exact position. The default seek mode snaps to the closest
+     * sync frame, which leaves the audio off by however far apart those frames happen to be.
+     */
+    private static void seekAudioTo(MediaPlayer mp, long positionMs) {
+        try {
+            mp.seekTo(Math.max(0, positionMs), MediaPlayer.SEEK_CLOSEST);
+        } catch (Exception ignored) { }
     }
 
     static String formatRemainingTime(int seconds) {
@@ -739,7 +786,7 @@ public class VoiceOverTranslationPatch {
                 float vol = Settings.VOT_TRANSLATION_VOLUME.get() / 100.0f;
                 player.setVolume(vol, vol);
                 long videoTime = VideoInformation.getVideoTime();
-                if (videoTime > 0) player.seekTo((int) videoTime);
+                if (videoTime > 0) seekAudioTo(player, videoTime);
                 if (VideoState.getCurrent() == VideoState.PLAYING) {
                     applyPlaybackSpeedToPlayer(player);
                     player.start();
@@ -801,7 +848,7 @@ public class VoiceOverTranslationPatch {
                 float vol = Settings.VOT_TRANSLATION_VOLUME.get() / 100.0f;
                 player.setVolume(vol, vol);
                 long videoTime = VideoInformation.getVideoTime();
-                if (videoTime > 0) player.seekTo((int) videoTime);
+                if (videoTime > 0) seekAudioTo(player, videoTime);
 
                 if (VideoState.getCurrent() == VideoState.PLAYING) {
                     applyPlaybackSpeedToPlayer(player);
@@ -892,7 +939,7 @@ public class VoiceOverTranslationPatch {
         if (mp == null || !isPaused) return;
         try {
             long position = videoTimeMillis >= 0 ? videoTimeMillis : VideoInformation.getVideoTime();
-            mp.seekTo((int) position);
+            seekAudioTo(mp, position);
             applyPlaybackSpeedToPlayer(mp);
             mp.start();
             isPaused = false;
@@ -924,8 +971,7 @@ public class VoiceOverTranslationPatch {
         } catch (Exception ignored) { }
     }
 
-    private static void applyPlaybackSpeedToPlayer(MediaPlayer mp) {
-        if (mp == null) return;
+    private static float currentPlaybackSpeed() {
         float speed = VideoInformation.getPlaybackSpeedFromPlayer();
         if (speed > 0f) {
             VideoInformation.setPlaybackSpeed(speed);
@@ -933,13 +979,25 @@ public class VoiceOverTranslationPatch {
             speed = VideoInformation.getPlaybackSpeed();
         }
         if (speed <= 0f) speed = 1.0f;
-        if (speed < 0.25f) speed = 0.25f;
-        final float maxSpeed = CustomPlaybackSpeedPatch.PLAYBACK_SPEED_MAXIMUM;
-        if (speed > maxSpeed) speed = maxSpeed;
+        return Utils.clamp(speed, 0.25f, VideoInformation.PLAYBACK_SPEED_MAXIMUM);
+    }
+
+    private static void applyPlaybackSpeedToPlayer(MediaPlayer mp) {
+        if (mp == null) return;
+        applyPlaybackSpeedToPlayer(mp, currentPlaybackSpeed(), 0f);
+    }
+
+    /**
+     * @param trim Fraction added to the video speed to pull the translation back into
+     *             alignment. Zero plays the translation at exactly the video speed.
+     */
+    private static void applyPlaybackSpeedToPlayer(MediaPlayer mp, float speed, float trim) {
+        if (mp == null) return;
+        final float rate = Utils.clamp(speed * (1f + trim), 0.25f, VideoInformation.PLAYBACK_SPEED_MAXIMUM);
         try {
             PlaybackParams params = mp.getPlaybackParams();
-            if (params.getSpeed() == speed) return;
-            params.setSpeed(speed);
+            if (params.getSpeed() == rate) return;
+            params.setSpeed(rate);
             mp.setPlaybackParams(params);
         } catch (Exception ignored) { }
     }

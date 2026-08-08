@@ -14,6 +14,8 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.all.misc.resources.resourceMappingPatch
 import app.morphe.patches.youtube.layout.miniplayer.EXTENSION_CLASS
 import app.morphe.patches.youtube.misc.extension.sharedExtensionPatch
+import app.morphe.patches.youtube.misc.playservice.is_21_29_or_greater
+import app.morphe.patches.youtube.misc.playservice.versionCheckPatch
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import java.lang.ref.WeakReference
 
@@ -22,16 +24,19 @@ private var exploderButtonInsertIndex = -1
 private var exploderButtonInsertRegister = -1
 
 fun addPlayerBottomButton(descriptor: String) {
-    exploderButtonMethodRef.get()!!.addInstruction(
-        exploderButtonInsertIndex++,
-        "invoke-static { v$exploderButtonInsertRegister }, $descriptor->initializeButton(Landroid/view/View;)V"
-    )
+    exploderButtonMethodRef.get()?.apply {
+        addInstruction(
+            exploderButtonInsertIndex++,
+            "invoke-static { v$exploderButtonInsertRegister }, $descriptor->initializeButton(Landroid/view/View;)V"
+        )
+    }
 }
 
 internal val playerOverlayButtonsHookPatch = bytecodePatch {
     dependsOn(
         sharedExtensionPatch,
         resourceMappingPatch, // Used by fingerprints.
+        versionCheckPatch
     )
 
     execute {
@@ -42,13 +47,23 @@ internal val playerOverlayButtonsHookPatch = bytecodePatch {
                 exploderButtonInsertRegister = getInstruction<OneRegisterInstruction>(index).registerA
                 exploderButtonInsertIndex = index + 1
 
+                addInstruction(
+                    exploderButtonInsertIndex++,
+                    "invoke-static { v$exploderButtonInsertRegister }, " +
+                            "Lapp/morphe/extension/youtube/videoplayer/PlayerOverlayButton;->" +
+                            "initializeButton(Landroid/view/View;)V"
+                )
+
                 // Fix the fullscreen button tint when the minimal miniplayer type is selected.
                 // The minimal type forces a theme where ytOverlayButtonPrimary resolves to gray
                 // instead of white, making the fullscreen button appear gray instead of white.
-                addInstruction(
-                    index + 1,
-                    "invoke-static { v$exploderButtonInsertRegister }, $EXTENSION_CLASS->fixMinimalMiniplayerFullscreenButtonTint(Landroid/view/View;)V"
-                )
+                if (!is_21_29_or_greater) {
+                    addInstruction(
+                        exploderButtonInsertIndex++,
+                        "invoke-static { v$exploderButtonInsertRegister }, $EXTENSION_CLASS->" +
+                                "fixMinimalMiniplayerFullscreenButtonTint(Landroid/view/View;)V"
+                    )
+                }
             }
         }
     }
