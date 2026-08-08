@@ -360,8 +360,11 @@ public class VoiceOverTranslationPatch {
 
                 final long prev = lastVideoTimeMs;
                 lastVideoTimeMs = time;
+                // Scale by playback speed, otherwise at high speeds a normal tick spans
+                // more video time than the threshold and reads as a seek every tick.
+                final long jumpThreshold = (long) (USER_SEEK_JUMP_MS * Math.max(1f, speed));
                 final boolean userSeeked = prev >= 0
-                        && (time < prev - 500 || time > prev + USER_SEEK_JUMP_MS);
+                        && (time < prev - 500 || time > prev + jumpThreshold);
 
                 if (userSeeked || Math.abs(drift) > HARD_RESYNC_DRIFT_MS) {
                     seekAudioTo(p, videoNow);
