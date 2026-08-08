@@ -56,7 +56,6 @@ import app.morphe.patches.youtube.layout.player.buttons.addPlayerBottomButton
 import app.morphe.patches.youtube.layout.player.buttons.playerOverlayButtonsHookPatch
 import app.morphe.patches.youtube.misc.playercontrols.addLegacyBottomControl
 import app.morphe.patches.youtube.misc.playercontrols.initializeLegacyBottomControl
-import app.morphe.patches.youtube.misc.playercontrols.injectVisibilityCheckCall
 import app.morphe.patches.youtube.misc.playercontrols.legacyPlayerControlsPatch
 import app.morphe.patches.youtube.misc.settings.PreferenceScreen
 import app.morphe.patches.youtube.misc.settings.settingsPatch
@@ -92,7 +91,6 @@ val voiceOverTranslationBytecodePatch = bytecodePatch(
         hookVideoId("$EXTENSION_VOT_CLASS_DESCRIPTOR->onVideoIdChanged(Ljava/lang/String;)V")
         addPlayerBottomButton(EXTENSION_VOT_BUTTON)
         initializeLegacyBottomControl(EXTENSION_VOT_BUTTON)
-        injectVisibilityCheckCall(EXTENSION_VOT_BUTTON)
     }
 }
 
