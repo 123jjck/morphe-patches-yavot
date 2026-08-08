@@ -378,7 +378,6 @@ public final class VideoInformation {
             return includeX
                     ? speedFormatted + 'x'
                     : speedFormatted;
->>>>>>> v1.39.0
         }
     }
 
